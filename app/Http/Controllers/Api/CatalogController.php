@@ -36,7 +36,7 @@ class CatalogController extends Controller
 
         $query = MenuItem::query()
             ->with('category')
-            ->where('is_available', true);
+            ->publiclyVisible();
 
         if (! empty($validated['category'])) {
             $query->whereHas('category', function ($categoryQuery) use ($validated) {
@@ -70,9 +70,8 @@ class CatalogController extends Controller
 
     public function showMenuItem(Request $request, MenuItem $menuItem)
     {
-        abort_unless($menuItem->is_available, 404);
-
         $menuItem->load('category');
+        abort_unless($menuItem->isPubliclyVisible(), 404);
 
         $relatedItems = $menuItem->relatedItems(4);
 

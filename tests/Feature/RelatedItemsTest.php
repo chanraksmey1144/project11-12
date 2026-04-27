@@ -228,4 +228,77 @@ class RelatedItemsTest extends TestCase
                     && $ids->unique()->count() === 4;
             });
     }
+
+    public function test_related_items_exclude_items_from_inactive_categories(): void
+    {
+        $mainCategory = Category::create([
+            'name' => 'Grill',
+            'slug' => 'grill',
+            'is_active' => true,
+        ]);
+
+        $inactiveCategory = Category::create([
+            'name' => 'Hidden',
+            'slug' => 'hidden',
+            'is_active' => false,
+        ]);
+
+        $fallbackCategory = Category::create([
+            'name' => 'Sides',
+            'slug' => 'sides',
+            'is_active' => true,
+        ]);
+
+        $current = MenuItem::create([
+            'category_id' => $mainCategory->id,
+            'name' => 'Steak',
+            'slug' => 'steak',
+            'price' => 22.00,
+            'is_available' => true,
+            'preparation_time' => 18,
+        ]);
+
+        $sameCategory = MenuItem::create([
+            'category_id' => $mainCategory->id,
+            'name' => 'Chicken',
+            'slug' => 'chicken',
+            'price' => 18.00,
+            'is_available' => true,
+            'preparation_time' => 16,
+        ]);
+
+        $inactiveFallback = MenuItem::create([
+            'category_id' => $inactiveCategory->id,
+            'name' => 'Hidden Side',
+            'slug' => 'hidden-side',
+            'price' => 5.00,
+            'is_available' => true,
+            'preparation_time' => 6,
+        ]);
+
+        $fallbackItems = collect(range(1, 3))->map(function (int $index) use ($fallbackCategory) {
+            return MenuItem::create([
+                'category_id' => $fallbackCategory->id,
+                'name' => 'Side '.$index,
+                'slug' => 'side-'.$index,
+                'price' => 4.00 + $index,
+                'is_available' => true,
+                'preparation_time' => 5,
+            ]);
+        });
+
+        $this->get(route('menu.show', $current))
+            ->assertOk()
+            ->assertViewHas('relatedItems', function ($relatedItems) use ($sameCategory, $inactiveFallback, $fallbackItems) {
+                if ($relatedItems->count() !== 4) {
+                    return false;
+                }
+
+                $ids = $relatedItems->pluck('id');
+
+                return $ids->contains($sameCategory->id)
+                    && ! $ids->contains($inactiveFallback->id)
+                    && $fallbackItems->pluck('id')->every(fn ($id) => $ids->contains($id));
+            });
+    }
 }

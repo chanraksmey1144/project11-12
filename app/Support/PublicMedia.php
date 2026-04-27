@@ -56,4 +56,3 @@ class PublicMedia
         return is_link($storagePath) || is_dir($storagePath);
     }
 }
-

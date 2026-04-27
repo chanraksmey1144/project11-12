@@ -14,7 +14,9 @@ class MenuController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        $query = MenuItem::where('is_available', true)->with('category');
+        $query = MenuItem::query()
+            ->publiclyVisible()
+            ->with('category');
 
         if ($request->category) {
             $query->whereHas('category', fn ($q) => $q->where('slug', $request->category));
@@ -35,6 +37,8 @@ class MenuController extends Controller
     public function show(MenuItem $menuItem)
     {
         $menuItem->load('category');
+        abort_unless($menuItem->isPubliclyVisible(), 404);
+
         $relatedItems = $menuItem->relatedItems(4);
 
         return view('menu.show', compact('menuItem', 'relatedItems'));

@@ -54,6 +54,7 @@ class OrderController extends Controller
 
         $items = Collection::make($validated['items']);
         $menuItems = MenuItem::query()
+            ->publiclyVisible()
             ->whereIn('id', $items->pluck('menu_item_id')->all())
             ->get()
             ->keyBy('id');

@@ -115,7 +115,7 @@
                                         <span class="font-bold text-gray-800">{{ $item['name'] }}</span>
                                         <span class="text-xs text-gray-500">Qty: {{ $item['quantity'] }}</span>
                                     </div>
-                                    <span class="font-semibold text-gray-700">${{ number_format($item['unit_price'] * $item['quantity'], 2) }}</span>
+                                    <span class="font-semibold text-gray-700">{{ $settings['currency'] ?? '$' }}{{ number_format($item['unit_price'] * $item['quantity'], 2) }}</span>
                                 </div>
                                 @endforeach
                             </div>
@@ -123,15 +123,15 @@
                             <div class="space-y-3 border-t border-dashed border-gray-200 pt-6">
                                 <div class="flex justify-between text-gray-500">
                                     <span>Subtotal</span>
-                                    <span class="font-medium text-gray-800">${{ number_format($subtotal, 2) }}</span>
+                                    <span class="font-medium text-gray-800">{{ $settings['currency'] ?? '$' }}{{ number_format($subtotal, 2) }}</span>
                                 </div>
                                 <div class="flex justify-between text-gray-500">
                                     <span>Service Tax</span>
-                                    <span class="font-medium text-gray-800">${{ number_format($tax, 2) }}</span>
+                                    <span class="font-medium text-gray-800">{{ $settings['currency'] ?? '$' }}{{ number_format($tax, 2) }}</span>
                                 </div>
                                 <div class="flex justify-between items-center pt-2">
                                     <span class="text-lg font-bold text-gray-900">Total Amount</span>
-                                    <span class="text-2xl font-black text-orange-500">${{ number_format($total, 2) }}</span>
+                                    <span class="text-2xl font-black text-orange-500">{{ $settings['currency'] ?? '$' }}{{ number_format($total, 2) }}</span>
                                 </div>
                             </div>
 

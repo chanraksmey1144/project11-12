@@ -9,8 +9,9 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $featuredItems = MenuItem::where('is_featured', true)
-            ->where('is_available', true)
+        $featuredItems = MenuItem::query()
+            ->publiclyVisible()
+            ->where('is_featured', true)
             ->with('category')
             ->take(8)
             ->get();

@@ -64,3 +64,66 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Project API (short)
+
+This project exposes a small REST API under `/api/v1`.
+
+- `GET /api/v1/public-settings` — Public, read-only settings (no auth).
+- `GET /api/v1/settings` — Authenticated (sanctum) staff/admin: view settings.
+- `PUT /api/v1/settings` — Authenticated (sanctum) staff/admin: update settings (JSON form).
+
+Admin UI for settings is available at the web route `/admin/settings` and supports AJAX saving.
+
+## Settings System
+
+The project includes a comprehensive **Settings Management System** with:
+
+### Core Features
+- **Admin Panel** — Manage restaurant branding, operations, and config at `/admin/settings`
+- **AJAX Form** — Settings updates without page reload with inline feedback
+- **REST API** — Programmatic access for mobile/client apps
+- **Global Access** — Settings available in all views via `$settings` array and `SettingsService`
+- **Caching** — In-memory cache for performance
+- **Type-Safe** — Helper methods for common settings (currency, siteName, phone, etc.)
+
+### Usage Examples
+
+#### In Views
+```blade
+<!-- Site name -->
+{{ $settings['site_name'] ?? 'Restaurant' }}
+
+<!-- Currency symbol -->
+{{ $settings['currency'] ?? '$' }}{{ number_format($total, 2) }}
+```
+
+#### In Controllers/Services
+```php
+use App\Services\SettingsService;
+
+// Via injection
+$settingsService->get('site_name', 'default');
+$settingsService->currency(); // Returns currency symbol
+$settingsService->phone();    // Returns phone number
+```
+
+#### Via Facade
+```php
+use App\Facades\Settings;
+
+Settings::get('site_name');
+Settings::set('site_name', 'New Name');
+Settings::currency(); // Shortcut method
+```
+
+### Available Settings Keys
+- `site_name` — Restaurant name
+- `site_tagline` — Tagline/slogan
+- `logo` — Logo image path
+- `phone` — Contact phone
+- `currency` — Currency symbol ($, €, £)
+- `address` — Store address
+- `max_party_size` — Max reservation party size
+- `interval` — Booking interval in minutes
+

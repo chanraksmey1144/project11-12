@@ -3,8 +3,9 @@
 namespace App\Models;
 
 use App\Support\PublicMedia;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -46,9 +47,33 @@ class MenuItem extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->where('is_available', true);
+    }
+
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query->available()
+            ->whereHas('category', fn (Builder $categoryQuery) => $categoryQuery->where('is_active', true));
+    }
+
     public function getImageUrlAttribute(): string
     {
         return PublicMedia::url($this->image, 'images/placeholders/menu-item.svg');
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        if (! $this->is_available) {
+            return false;
+        }
+
+        if ($this->relationLoaded('category')) {
+            return (bool) $this->category?->is_active;
+        }
+
+        return $this->category()->where('is_active', true)->exists();
     }
 
     public function relatedItems(int $limit = 4): Collection
@@ -56,8 +81,8 @@ class MenuItem extends Model
         $limit = max(1, $limit);
 
         $related = static::query()
+            ->publiclyVisible()
             ->with('category')
-            ->where('is_available', true)
             ->where('category_id', $this->category_id)
             ->whereKeyNot($this->id)
             ->latest()
@@ -73,8 +98,8 @@ class MenuItem extends Model
             ->all();
 
         $fallback = static::query()
+            ->publiclyVisible()
             ->with('category')
-            ->where('is_available', true)
             ->whereNotIn('id', $excludedIds)
             ->orderByDesc('is_featured')
             ->latest()

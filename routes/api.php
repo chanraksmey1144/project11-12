@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PublicSettingsController;
 use App\Http\Controllers\Api\ReservationController;
+use App\Http\Controllers\Api\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -27,5 +29,12 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/reservations', [ReservationController::class, 'index']);
         Route::get('/reservations/{reservation}', [ReservationController::class, 'show']);
+
+        // Settings API (admin)
+        Route::get('/settings', [SettingsController::class, 'index']);
+        Route::put('/settings', [SettingsController::class, 'update']);
     });
+
+    // Public read-only settings (no auth)
+    Route::get('/public-settings', [PublicSettingsController::class, 'index']);
 });

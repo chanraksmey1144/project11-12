@@ -9,6 +9,21 @@ class Setting extends Model
 {
     use HasFactory;
 
+    /**
+     * Allow mass assignment for key/value pairs used by settings.
+     */
+    protected $fillable = [
+        'key',
+        'value',
+    ];
+
+    /**
+     * Cast value to string by default.
+     */
+    protected $casts = [
+        'value' => 'string',
+    ];
+
     public function scopeValue($query, $key, $default = null)
     {
         $setting = $query->where('key', $key)->first();

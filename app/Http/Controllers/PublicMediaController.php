@@ -16,4 +16,3 @@ class PublicMediaController extends Controller
         return Storage::disk('public')->response($normalized);
     }
 }
-

@@ -146,6 +146,7 @@ class OrderController extends Controller
         $cartItems = Collection::make($cart)->values();
         $menuItemIds = $cartItems->pluck('menu_item_id')->filter()->unique()->all();
         $menuItems = MenuItem::query()
+            ->publiclyVisible()
             ->whereIn('id', $menuItemIds)
             ->get()
             ->keyBy('id');

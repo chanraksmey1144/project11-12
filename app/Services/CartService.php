@@ -48,7 +48,9 @@ class CartService
 
     public function addItem(int $menuItemId, int $quantity = 1, string $specialInstructions = ''): void
     {
-        $menuItem = MenuItem::query()->findOrFail($menuItemId);
+        $menuItem = MenuItem::query()
+            ->publiclyVisible()
+            ->findOrFail($menuItemId);
         $cart = $this->getCart();
         $quantity = min(20, max(1, $quantity));
 

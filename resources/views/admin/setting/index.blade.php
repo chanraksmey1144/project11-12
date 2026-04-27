@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
+    <form id="settings-form" action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -110,6 +110,8 @@
                     <h3 class="text-xl font-black mb-2">Save Changes</h3>
                     <p class="text-gray-400 text-xs font-medium mb-8 leading-relaxed">System updates are applied immediately across the customer platform and kitchen display.</p>
                     
+                    <div id="settings-feedback" class="mb-4" aria-live="polite"></div>
+
                     <button type="submit" class="w-full bg-white text-dark-900 py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:bg-orange-500 hover:text-white transition-all active:scale-95 shadow-xl">
                         Sync Configuration
                     </button>
@@ -133,4 +135,56 @@
 <style>
     [x-cloak] { display: none !important; }
 </style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('settings-form');
+    if (!form) return;
+
+    const btn = form.querySelector('button[type="submit"]');
+    const feedback = document.getElementById('settings-feedback');
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const fd = new FormData(form);
+        btn.disabled = true;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = 'Saving...';
+        feedback.innerHTML = '';
+
+        try {
+            const tokenEl = form.querySelector('input[name="_token"]');
+            const token = tokenEl ? tokenEl.value : '';
+
+            const res = await fetch(form.action, {
+                method: form.method || 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': token,
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: fd
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                feedback.innerHTML = `<div class="p-3 rounded bg-green-50 text-green-700 font-bold">${data.message ?? 'Settings saved.'}</div>`;
+            } else {
+                let data = null;
+                try { data = await res.json(); } catch (e) { /* ignore */ }
+                const msg = data?.message ?? 'Failed to save settings.';
+                let errorsHtml = '';
+                if (data?.errors) {
+                    errorsHtml = '<ul class="mt-2 text-sm text-red-700">' + Object.values(data.errors).flat().map(x => `<li>${x}</li>`).join('') + '</ul>';
+                }
+                feedback.innerHTML = `<div class="p-3 rounded bg-red-50 text-red-700 font-bold">${msg}${errorsHtml}</div>`;
+            }
+        } catch (err) {
+            feedback.innerHTML = `<div class="p-3 rounded bg-red-50 text-red-700 font-bold">Network error. Please try again.</div>`;
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    });
+});
+</script>
 @endsection
