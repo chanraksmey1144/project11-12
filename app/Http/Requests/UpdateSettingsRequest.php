@@ -16,8 +16,15 @@ class UpdateSettingsRequest extends FormRequest
     {
         return [
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,svg,webp|dimensions:max_width=2000,max_height=2000|max:2048',
-            'site_name' => 'nullable|string|max:255',
+            'home_hero_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|dimensions:max_width=4000,max_height=4000|max:4096',
+            'site_name' => 'nullable|string|max:50',
             'site_tagline' => 'nullable|string|max:255',
+            'home_hero_eyebrow' => 'nullable|string|max:255',
+            'home_hero_title' => 'nullable|string|max:255',
+            'home_hero_highlight' => 'nullable|string|max:255',
+            'home_hero_description' => 'nullable|string|max:1000',
+            'home_special_label' => 'nullable|string|max:255',
+            'home_special_title' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:50',
             'currency' => 'nullable|string|max:3',
             'address' => 'nullable|string|max:1000',
@@ -31,6 +38,8 @@ class UpdateSettingsRequest extends FormRequest
         return [
             'logo.image' => 'Logo must be a valid image.',
             'logo.max' => 'Logo must be under 2MB.',
+            'home_hero_image.image' => 'Home hero image must be a valid image.',
+            'home_hero_image.max' => 'Home hero image must be under 4MB.',
         ];
     }
 }

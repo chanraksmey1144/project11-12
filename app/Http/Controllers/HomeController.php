@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\MenuItem;
+use App\Models\Setting;
+use App\Support\PublicMedia;
 
 class HomeController extends Controller
 {
@@ -27,6 +29,13 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return view('Home', compact('featuredItems', 'categories'));
+        // Load settings for home page
+        $settings = Setting::pluck('value', 'key')->toArray();
+        $homeHeroImageUrl = PublicMedia::url(
+            $settings['home_hero_image'] ?? null,
+            'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&h=1400&fit=crop'
+        );
+
+        return view('Home', compact('featuredItems', 'categories', 'settings', 'homeHeroImageUrl'));
     }
 }

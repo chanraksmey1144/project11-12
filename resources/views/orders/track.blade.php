@@ -2,162 +2,194 @@
 @section('title', 'Track Order #' . $order->order_number)
 
 @section('content')
-<div class="bg-gray-50 min-h-screen py-12" x-data="{ status: '{{ $order->status }}' }">
+{{-- Smooth Auto-Refresh Meta (Optional, prevents JS failure) --}}
+<meta http-equiv="refresh" content="30">
+
+<div class="bg-[#fafafa] min-h-screen py-8 md:py-12" x-data="{ openSummary: false }">
     <div class="max-w-3xl mx-auto px-4">
         
-        {{-- Header & Quick Summary --}}
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-                <nav class="flex mb-2 text-sm text-gray-500">
-                    <a href="{{ route('menu.index') }}" class="hover:text-orange-500">Menu</a>
-                    <span class="mx-2">/</span>
-                    <span>Tracker</span>
-                </nav>
-                <h1 class="text-4xl font-black text-gray-900">Order Tracker</h1>
-                <p class="text-gray-500 font-medium">Order ID: <span class="text-gray-900">#{{ $order->order_number }}</span></p>
+        {{-- Top Navigation & Stats --}}
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
+            <div class="space-y-1">
+                <a href="{{ route('orders.index') }}" class="inline-flex items-center text-xs font-black uppercase tracking-widest text-gray-400 hover:text-orange-500 transition-colors mb-2">
+                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                    Back to History
+                </a>
+                <h1 class="text-4xl font-black text-gray-900 tracking-tight">Track Order</h1>
+                <p class="text-gray-500">Order <span class="font-bold text-gray-900">#{{ $order->order_number }}</span> • Placed {{ $order->created_at->diffForHumans() }}</p>
             </div>
-            <div class="bg-white px-6 py-3 rounded-2xl shadow-sm border border-gray-100 flex items-center space-x-3">
-                <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                <span class="text-sm font-bold text-gray-700">Live Status Update</span>
+
+            {{-- Live Badge & ETA --}}
+            <div class="flex items-center gap-3 bg-white p-2 pr-6 rounded-2xl shadow-sm border border-gray-100 w-fit">
+                <div class="relative flex h-12 w-12">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-xl bg-green-400 opacity-20"></span>
+                    <div class="relative flex items-center justify-center rounded-xl bg-green-50 h-12 w-12 text-green-600">
+                        <i class="fas fa-clock text-lg"></i>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 leading-none">Estimated ETA</p>
+                    <p class="text-lg font-black text-gray-900">15-20 Mins</p>
+                </div>
             </div>
         </div>
 
-        {{-- Main Tracker Card --}}
-        <div class="bg-white rounded-[2.5rem] shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden mb-8">
-            {{-- Status Hero Visual --}}
-            <div class="p-10 text-center bg-gradient-to-b from-orange-50 to-white">
-                @if($order->status === 'pending')
-                    <div class="text-5xl mb-4">⏳</div>
-                    <h2 class="text-2xl font-bold text-gray-800">Waiting for Confirmation</h2>
-                    <p class="text-gray-500">The restaurant will see your order in a moment.</p>
-                @elseif($order->status === 'preparing')
-                    <div class="flex justify-center space-x-2 mb-4">
-                        <span class="text-5xl animate-bounce">🍳</span>
-                        <span class="text-5xl animate-pulse">🔥</span>
-                    </div>
-                    <h2 class="text-2xl font-bold text-gray-800">Chef is working their magic</h2>
-                    <p class="text-gray-500">Your ingredients are fresh and being prepared now.</p>
-                @elseif($order->status === 'ready')
-                    <div class="text-5xl mb-4 animate-tada">🛍️</div>
-                    <h2 class="text-2xl font-bold text-green-600">Your Order is Ready!</h2>
-                    <p class="text-gray-500">Pick it up at the counter or wait for your server.</p>
-                @endif
+        {{-- Main Tracker Visual --}}
+        <div class="bg-white rounded-[3rem] shadow-2xl shadow-gray-200/40 border border-gray-50 overflow-hidden mb-8">
+            
+            {{-- Hero Visual Area --}}
+            <div class="relative p-10 md:p-16 text-center overflow-hidden">
+                {{-- Decorative background shapes --}}
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-60"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-50 rounded-full blur-3xl opacity-60"></div>
+
+                <div class="relative z-10">
+                    @if($order->status === 'pending')
+                        <div class="inline-flex items-center justify-center w-24 h-24 bg-orange-50 rounded-[2rem] mb-6 animate-pulse">
+                            <span class="text-5xl">⏳</span>
+                        </div>
+                        <h2 class="text-3xl font-black text-gray-900">Waiting for Restaurant</h2>
+                        <p class="text-gray-500 mt-2 font-medium max-w-xs mx-auto">Hang tight! We're sending your order to the kitchen now.</p>
+                    @elseif($order->status === 'preparing')
+                        <div class="relative inline-block mb-6">
+                            <div class="absolute inset-0 animate-spin-slow bg-gradient-to-tr from-orange-200 to-transparent rounded-full opacity-30"></div>
+                            <div class="relative w-24 h-24 bg-white shadow-xl rounded-[2rem] flex items-center justify-center text-5xl">
+                                👨‍🍳
+                            </div>
+                        </div>
+                        <h2 class="text-3xl font-black text-gray-900 italic">Chef is Cooking!</h2>
+                        <p class="text-gray-500 mt-2 font-medium">Your food is being prepared with fresh ingredients.</p>
+                    @elseif($order->status === 'ready')
+                        <div class="inline-flex items-center justify-center w-24 h-24 bg-green-50 rounded-[2rem] mb-6 animate-bounce shadow-lg shadow-green-100">
+                            <span class="text-5xl">🛍️</span>
+                        </div>
+                        <h2 class="text-3xl font-black text-green-600 tracking-tight">It's Ready!</h2>
+                        <p class="text-gray-500 mt-2 font-medium">Your order is packaged and waiting for you.</p>
+                    @endif
+                </div>
             </div>
 
-            {{-- Progress Visualizer --}}
-            <div class="px-10 pb-12">
+            {{-- New Luxury Progress Bar --}}
+            <div class="px-6 md:px-12 pb-16">
                 @php
                     $steps = [
-                        'pending' => ['label' => 'Placed', 'icon' => 'fa-receipt'],
-                        'confirmed' => ['label' => 'Confirmed', 'icon' => 'fa-check-double'],
-                        'preparing' => ['label' => 'Cooking', 'icon' => 'fa-fire'],
-                        'ready' => ['label' => 'Ready', 'icon' => 'fa-bell']
+                        ['id' => 'pending', 'label' => 'Sent', 'icon' => 'fa-paper-plane'],
+                        ['id' => 'preparing', 'label' => 'Cooking', 'icon' => 'fa-utensils'],
+                        ['id' => 'ready', 'label' => 'Ready', 'icon' => 'fa-box-open'],
+                        ['id' => 'delivered', 'label' => 'Delivered', 'icon' => 'fa-check-circle']
                     ];
-                    if ($order->type === 'delivery') $steps['delivered'] = ['label' => 'Arrived', 'icon' => 'fa-home'];
-                    else $steps['served'] = ['label' => 'Served', 'icon' => 'fa-utensils'];
-
-                    $keys = array_keys($steps);
-                    $currentIdx = array_search($order->status, $keys);
+                    $currentIdx = collect($steps)->search(fn($s) => $s['id'] === $order->status) ?? 0;
                 @endphp
 
-                <div class="relative flex items-center justify-between">
-                    {{-- Progress Line Background --}}
-                    <div class="absolute h-1.5 w-full bg-gray-100 rounded-full top-6"></div>
-                    {{-- Active Progress Line --}}
-                    <div class="absolute h-1.5 bg-orange-500 rounded-full top-6 transition-all duration-1000" 
-                         style="width:' {{ ($currentIdx / (count($steps) - 1)) * 100 }}%'"></div>
+                <div class="relative flex justify-between">
+                    {{-- Progress Line --}}
+                    <div class="absolute top-6 left-0 w-full h-[3px] bg-gray-100">
+                        <div class="h-full bg-orange-500 transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(249,115,22,0.4)]" 
+                             style="width:' {{ ($currentIdx / (count($steps) - 1)) * 100 }}%'">
+                        </div>
+                    </div>
 
-                    @foreach($steps as $key => $info)
+                    @foreach($steps as $index => $step)
                         @php
-                            $stepIdx = array_search($key, $keys);
-                            $active = $stepIdx <= $currentIdx;
-                            $isCurrent = $key === $order->status;
+                            $isCompleted = $index < $currentIdx;
+                            $isActive = $index === $currentIdx;
                         @endphp
                         <div class="relative z-10 flex flex-col items-center">
-                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 
-                                {{ $active ? 'bg-orange-500 text-white shadow-lg shadow-orange-200' : 'bg-white text-gray-300 border-2 border-gray-100' }}
-                                {{ $isCurrent ? 'ring-4 ring-orange-100' : '' }}">
-                                <i class="fas {{ $info['icon'] }}"></i>
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 border-4 border-white
+                                {{ $isCompleted ? 'bg-orange-500 text-white' : ($isActive ? 'bg-white border-orange-500 text-orange-500 shadow-xl' : 'bg-gray-100 text-gray-300') }}">
+                                <i class="fas {{ $step['icon'] }} {{ $isActive ? 'animate-pulse' : '' }}"></i>
                             </div>
-                            <span class="mt-3 text-[10px] font-black uppercase tracking-widest {{ $active ? 'text-gray-900' : 'text-gray-300' }}">
-                                {{ $info['label'] }}
+                            <span class="mt-4 text-[10px] font-black uppercase tracking-tighter {{ $isActive ? 'text-gray-900' : 'text-gray-400' }}">
+                                {{ $step['label'] }}
                             </span>
                         </div>
                     @endforeach
                 </div>
             </div>
 
-            {{-- Order Content Accordion --}}
-            <div x-data="{ open: false }" class="border-t border-gray-50">
-                <button @click="open = !open" class="w-full px-10 py-6 flex items-center justify-between hover:bg-gray-50 transition">
-                    <span class="font-bold text-gray-700">View Order Summary</span>
-                    <i class="fas" :class="open ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
-                </button>
-                <div x-show="open" x-transition class="px-10 pb-8 space-y-4">
-                    @foreach($order->items as $item)
-                        <div class="flex justify-between items-center text-sm">
-                            <div class="flex items-center space-x-3">
-                                <span class="w-6 h-6 bg-gray-100 rounded flex items-center justify-center font-bold text-gray-600 text-xs">{{ $item->quantity }}</span>
-                                <span class="font-medium text-gray-800">{{ $item->menuItem->name }}</span>
-                            </div>
-                            <span class="text-gray-600">${{ number_format($item->total_price, 2) }}</span>
+            {{-- Summary Accordion Upgraded --}}
+            <div class="bg-gray-50/50">
+                <button @click="openSummary = !openSummary" class="w-full py-5 px-8 flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="flex -space-x-3">
+                            @foreach($order->items->take(3) as $item)
+                                <img class="w-8 h-8 rounded-full ring-2 ring-white object-cover" src="{{ $item->menuItem->image_url }}">
+                            @endforeach
                         </div>
-                    @endforeach
-                    <div class="pt-4 border-t border-dashed flex justify-between items-center">
-                        <span class="font-bold text-gray-900">Total Paid</span>
-                        <span class="text-xl font-black text-orange-500">${{ number_format($order->total, 2) }}</span>
+                        <span class="font-bold text-gray-600 text-sm group-hover:text-gray-900 transition-colors">View Order Summary</span>
+                    </div>
+                    <i class="fas text-gray-400 group-hover:text-orange-500 transition-all" :class="openSummary ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+                
+                <div x-show="openSummary" x-collapse>
+                    <div class="px-8 pb-8 space-y-4">
+                        @foreach($order->items as $item)
+                            <div class="flex justify-between items-center bg-white p-3 rounded-2xl border border-gray-100">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-xs font-black text-orange-500 bg-orange-50 w-8 h-8 flex items-center justify-center rounded-lg">{{ $item->quantity }}x</span>
+                                    <span class="font-bold text-gray-800 text-sm">{{ $item->menuItem->name }}</span>
+                                </div>
+                                <span class="font-bold text-gray-900">${{ number_format($item->total_price, 2) }}</span>
+                            </div>
+                        @endforeach
+                        <div class="pt-4 flex justify-between items-center px-2">
+                            <span class="font-black text-gray-900">Grand Total</span>
+                            <span class="text-2xl font-black text-orange-500 tracking-tight">${{ number_format($order->total, 2) }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Help & Actions --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-white p-6 rounded-3xl border border-gray-100 flex items-center space-x-4">
-                <div class="w-12 h-12 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center text-xl">
+        {{-- Dynamic Footer Actions --}}
+        <div class="grid grid-cols-2 gap-4">
+            <a href="tel:123456789" class="bg-white p-5 rounded-[2rem] border border-gray-100 flex items-center gap-4 hover:shadow-xl hover:shadow-gray-200 transition-all active:scale-95 group">
+                <div class="w-12 h-12 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center text-xl group-hover:bg-blue-500 group-hover:text-white transition-colors">
                     <i class="fas fa-phone-alt"></i>
                 </div>
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase">Need Help?</p>
-                    <p class="font-bold text-gray-800">Call Restaurant</p>
+                <div class="hidden sm:block">
+                    <p class="text-[10px] font-black uppercase text-gray-400">In a rush?</p>
+                    <p class="font-black text-gray-800">Call Us</p>
                 </div>
-            </div>
-            <div class="bg-white p-6 rounded-3xl border border-gray-100 flex items-center space-x-4">
-                <div class="w-12 h-12 bg-purple-50 text-purple-500 rounded-2xl flex items-center justify-center text-xl">
-                    <i class="fas fa-share-alt"></i>
+            </a>
+
+            <button class="bg-white p-5 rounded-[2rem] border border-gray-100 flex items-center gap-4 hover:shadow-xl hover:shadow-gray-200 transition-all active:scale-95 group text-left">
+                <div class="w-12 h-12 bg-purple-50 text-purple-500 rounded-2xl flex items-center justify-center text-xl group-hover:bg-purple-500 group-hover:text-white transition-colors">
+                    <i class="fas fa-share-nodes"></i>
                 </div>
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase">Share</p>
-                    <p class="font-bold text-gray-800">Order Details</p>
+                <div class="hidden sm:block">
+                    <p class="text-[10px] font-black uppercase text-gray-400">Share ETA</p>
+                    <p class="font-black text-gray-800">Split Bill</p>
                 </div>
-            </div>
+            </button>
         </div>
 
-        {{-- Auto-refresh notice --}}
-        <p class="text-center mt-8 text-gray-400 text-xs italic">
-            This page auto-refreshes every 30 seconds to provide real-time updates.
-        </p>
+        {{-- Anxiety Reducer Tip --}}
+        <div class="mt-8 bg-orange-600 rounded-[2rem] p-6 text-white relative overflow-hidden">
+            <div class="relative z-10 flex items-center gap-6">
+                <span class="text-4xl">💡</span>
+                <div>
+                    <h4 class="font-black italic text-lg tracking-tight leading-none mb-1">While you wait...</h4>
+                    <p class="text-orange-100 text-sm font-medium">Did you know we use 100% organic tomatoes in our secret sauce?</p>
+                </div>
+            </div>
+            <div class="absolute -right-4 -bottom-4 text-white opacity-10 text-8xl rotate-12">
+                <i class="fas fa-pizza-slice"></i>
+            </div>
+        </div>
     </div>
 </div>
 
-{{-- Add to your JS file or a script block --}}
-<script>
-    // Simple auto-refresh logic
-    setTimeout(function(){
-       window.location.reload(1);
-    }, 30000);
-</script>
-
 <style>
-    @keyframes tada {
-        0% {transform: scale(1);}
-        10%, 20% {transform: scale(0.9) rotate(-3deg);}
-        30%, 50%, 70%, 90% {transform: scale(1.1) rotate(3deg);}
-        40%, 60%, 80% {transform: scale(1.1) rotate(-3deg);}
-        100% {transform: scale(1) rotate(0);}
+    @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
     }
-    .animate-tada {
-        animation: tada 1s infinite;
+    .animate-spin-slow {
+        animation: spin-slow 8s linear infinite;
     }
+    /* Hide scrollbar but keep functionality */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
 @endsection

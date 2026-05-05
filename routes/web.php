@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
 // ========== ADMIN ==========
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'staff'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    // Route::get('/admin/categories', [CategoryController::class, 'index']);
+    
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
     Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
@@ -67,6 +67,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'staff'])->group(fun
     Route::patch('/menu-items/{menuItem}/toggle', [MenuItemController::class, 'toggleAvailability'])->name('menu-items.toggle');
 
     Route::get('/orders', [OrderManagementController::class, 'index'])->name('orders.index');
+    Route::get('/orders/dashboard', [OrderManagementController::class, 'dashboard'])->name('orders.dashboard');
+    Route::get('/orders/export/csv', [OrderManagementController::class, 'export'])->name('orders.export');
     Route::get('/orders/{order}', [OrderManagementController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{order}/status', [OrderManagementController::class, 'updateStatus'])->name('orders.update-status');
     Route::patch('/orders/{order}/payment', [OrderManagementController::class, 'updatePayment'])->name('orders.update-payment');

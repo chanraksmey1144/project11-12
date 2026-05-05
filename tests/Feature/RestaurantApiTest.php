@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\MenuItem;
+use App\Models\Order;
 use App\Models\Table;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -123,6 +124,7 @@ class RestaurantApiTest extends TestCase
         $createResponse
             ->assertCreated()
             ->assertJsonPath('data.type', 'dine_in')
+            ->assertJsonPath('data.status', 'confirmed')
             ->assertJsonPath('data.items.0.menu_item.slug', 'mango-sticky-rice');
 
         $this->assertSame('occupied', $table->fresh()->status);
@@ -130,6 +132,31 @@ class RestaurantApiTest extends TestCase
         $this->getJson('/api/v1/orders')
             ->assertOk()
             ->assertJsonPath('data.0.customer_name', 'API Customer');
+    }
+
+    public function test_user_cannot_fetch_another_users_order_via_api(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $order = Order::create([
+            'order_number' => Order::generateOrderNumber(),
+            'user_id' => $owner->id,
+            'type' => 'takeaway',
+            'status' => 'pending',
+            'payment_status' => 'unpaid',
+            'subtotal' => 10,
+            'tax' => 1,
+            'total' => 11,
+            'customer_name' => 'Private Customer',
+            'customer_phone' => '1234567890',
+        ]);
+
+        Sanctum::actingAs($otherUser);
+
+        $this->getJson("/api/v1/orders/{$order->id}")
+            ->assertNotFound()
+            ->assertJsonPath('message', 'Not found');
     }
 
     public function test_guest_can_create_reservation_via_api(): void

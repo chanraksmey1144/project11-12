@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') — {{ config('app.name', 'Admin') }}</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,11 +60,11 @@
                     $links = [
                         ['route' => 'admin.dashboard', 'icon' => 'fa-grid-2', 'label' => 'Overview', 'fa_icon' => 'fa-tachometer-alt'],
                         ['route' => 'admin.orders.index', 'icon' => 'fa-receipt', 'label' => 'Live Orders', 'fa_icon' => 'fa-receipt'],
-                        ['route' => 'admin.kitchen', 'icon' => 'fa-fire', 'label' => 'Kitchen Queue', 'fa_icon' => 'fa-fire'],
-                        ['route' => 'admin.menu-items.index', 'icon' => 'fa-hamburger', 'label' => 'Menu Catalog', 'fa_icon' => 'fa-hamburger'],
+                        ['route' => 'admin.kitchen', 'icon' => 'fa-fire', 'label' => 'Kitchen ', 'fa_icon' => 'fa-fire'],
+                        ['route' => 'admin.menu-items.index', 'icon' => 'fa-hamburger', 'label' => 'Menu Categories', 'fa_icon' => 'fa-hamburger'],
                         ['route' => 'admin.categories.index', 'icon' => 'fa-th-large', 'label' => 'Categories', 'fa_icon' => 'fa-th-large'],
                         ['route' => 'admin.reservations.index', 'icon' => 'fa-calendar', 'label' => 'Bookings', 'fa_icon' => 'fa-calendar-alt'],
-                        ['route' => 'admin.settings.index', 'icon' => 'fa-cog', 'label' => 'System Config', 'fa_icon' => 'fa-cog'],
+                        ['route' => 'admin.settings.index', 'icon' => 'fa-cog', 'label' => 'Settings', 'fa_icon' => 'fa-cog'],
                     ];
                 @endphp
 
@@ -108,10 +109,10 @@
                 </div>
 
                 <div class="flex items-center gap-6">
-                    <button class="text-gray-400 hover:text-orange-500 transition-colors relative">
+                    <!-- <button class="text-gray-400 hover:text-orange-500 transition-colors relative">
                         <i class="far fa-bell text-xl"></i>
                         <span class="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 border-2 border-white rounded-full text-[10px] text-white flex items-center justify-center font-bold">3</span>
-                    </button>
+                    </button> -->
                     
                     <div class="h-8 w-px bg-gray-100"></div>
 

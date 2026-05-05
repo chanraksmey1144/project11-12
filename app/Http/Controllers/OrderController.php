@@ -75,6 +75,7 @@ class OrderController extends Controller
                     'user_id' => auth()->id(),
                     'table_id' => $table?->id,
                     'type' => $validated['type'],
+                    'status' => 'confirmed',
                     'payment_method' => $validated['payment_method'],
                     'subtotal' => $preparedOrder['subtotal'],
                     'tax' => $preparedOrder['tax'],

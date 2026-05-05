@@ -1,7 +1,15 @@
 @extends('layouts.app')
-@section('title', 'Exquisite Dining & Effortless Ordering')
+@section('title', 'Resturant Ordering System')
 
 @section('content')
+@php
+    $heroEyebrow = $settings['home_hero_eyebrow'] ?? 'Now Accepting Reservations';
+    $heroTitle = $settings['home_hero_title'] ?? 'Dining that';
+    $heroHighlight = $settings['home_hero_highlight'] ?? 'feels magic.';
+    $heroDescription = $settings['home_hero_description'] ?? ($settings['site_tagline'] ?? 'Experience a new era of gastronomy. Browse our visual menu, discover chef-curated masterpieces, and secure your table with a single touch.');
+    $homeSpecialLabel = $settings['home_special_label'] ?? 'Weekly Special';
+    $homeSpecialTitle = $settings['home_special_title'] ?? 'Pan-Seared Sea Bass';
+@endphp
 
 {{-- 1. HERO SECTION: The "Awe" Factor --}}
 <section class="relative bg-[#020617] overflow-hidden text-white">
@@ -17,17 +25,17 @@
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
                     </span>
-                    Now Accepting Reservations
+                    {{ $heroEyebrow }}
                 </div>
                 <h1 class="text-6xl font-black leading-[1.05] lg:text-8xl tracking-tighter italic">
-                    Dining that <br>
+                    {{ $heroTitle }} <br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-br from-orange-400 via-amber-200 to-orange-500">
-                        feels magic.
+                        {{ $heroHighlight }}
                     </span>
                 </h1>
 
                 <p class="max-w-xl text-lg leading-relaxed text-slate-400 font-medium">
-                    Experience a new era of gastronomy. Browse our visual menu, discover chef-curated masterpieces, and secure your table with a single touch.
+                    {{ $heroDescription }}
                 </p>
 
                 <div class="flex flex-wrap gap-5">
@@ -61,7 +69,7 @@
             <div class="relative group perspective-1000">
                 <div class="absolute -inset-4 bg-gradient-to-r from-orange-500/20 to-amber-500/20 rounded-[3.5rem] blur-2xl opacity-50 group-hover:opacity-80 transition duration-1000"></div>
                 <div class="relative overflow-hidden rounded-[3rem] border border-white/10 bg-slate-900 shadow-2xl">
-                    <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&h=1400&fit=crop"
+                    <img src="{{ $homeHeroImageUrl }}"
                         alt="Gourmet Plating"
                         class="h-[550px] w-full object-cover transition duration-1000 group-hover:scale-110 md:h-[700px]">
 
@@ -75,8 +83,8 @@
                                     <i class="fas fa-crown text-white text-xl"></i>
                                 </div>
                                 <div>
-                                    <p class="text-[10px] font-black uppercase tracking-[0.3em] text-orange-400 mb-1">Weekly Special</p>
-                                    <h3 class="text-2xl font-black text-white tracking-tight">Pan-Seared Sea Bass</h3>
+                                    <p class="text-[10px] font-black uppercase tracking-[0.3em] text-orange-400 mb-1">{{ $homeSpecialLabel }}</p>
+                                    <h3 class="text-2xl font-black text-white tracking-tight">{{ $homeSpecialTitle }}</h3>
                                 </div>
                             </div>
                         </div>
@@ -173,33 +181,47 @@
 </section>
 
 {{-- 3. PROCESS SECTION: UX Clarity --}}
-<section class="py-32 bg-white">
+<section class="py-32 bg-white overflow-hidden">
     <div class="max-w-7xl mx-auto px-6">
+        {{-- Header --}}
         <div class="text-center max-w-2xl mx-auto mb-24">
-            <h2 class="text-[11px] font-black uppercase tracking-[0.5em] text-orange-500 mb-6">How It Works</h2>
-            <p class="text-4xl font-black text-slate-900 tracking-tighter lg:text-5xl">Gourmet experience at your fingertips.</p>
+            <h2 class="text-[11px] font-black uppercase tracking-[0.5em] text-orange-500 mb-6">The Journey</h2>
+            <p class="text-4xl font-black text-slate-900 tracking-tighter lg:text-5xl leading-[1.1]">
+                Gourmet excellence, <br class="hidden md:block"> simplified for you.
+            </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-16 relative">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-16 lg:gap-24 relative">
             {{-- Connecting Line (Desktop Only) --}}
-            <div class="hidden md:block absolute top-12 left-1/4 right-1/4 h-[2px] bg-slate-50"></div>
+            <div class="hidden md:block absolute top-12 left-[15%] right-[15%] h-[2px] border-t-2 border-dashed border-slate-100 z-0"></div>
 
             @foreach([
-                ['icon' => 'fa-search', 'title' => 'Browse', 'desc' => 'Explore our visually-led menu and discover today\'s seasonal specials.'],
-                ['icon' => 'fa-shopping-bag', 'title' => 'Order', 'desc' => 'Customize your meal preferences and order for pickup or dine-in.'],
-                ['icon' => 'fa-utensils', 'title' => 'Enjoy', 'desc' => 'Receive your freshly prepared culinary masterpiece and savor every bite.']
+                ['icon' => 'fa-search', 'title' => 'Curate', 'desc' => 'Explore our visually-led menu and discover today\'s seasonal specials.'],
+                ['icon' => 'fa-shopping-bag', 'title' => 'Reserve', 'desc' => 'Customize your preferences and secure your order for pickup or dine-in.'],
+                ['icon' => 'fa-utensils', 'title' => 'Savor', 'desc' => 'Receive your freshly prepared culinary masterpiece and enjoy the moment.']
             ] as $index => $step)
-            <div class="text-center group relative">
-                <div class="w-24 h-24 bg-white rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 border-2 border-slate-50 shadow-sm transition-all duration-500 group-hover:bg-orange-500 group-hover:border-orange-500 group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-xl group-hover:shadow-orange-200">
-                    <i class="fas {{ $step['icon'] }} text-3xl text-slate-900 group-hover:text-white transition-colors"></i>
-                    
-                    {{-- Step Number --}}
-                    <span class="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-slate-900 text-white text-[10px] font-black flex items-center justify-center border-4 border-white">
+            <div class="text-center group relative z-10">
+                {{-- Icon Container --}}
+                <div class="relative w-24 h-24 mx-auto mb-10">
+                    <div class="w-full h-full bg-white rounded-[2.5rem] flex items-center justify-center border-2 border-slate-50 shadow-sm transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:bg-orange-500 group-hover:border-orange-500 group-hover:scale-110 group-hover:-rotate-6 group-hover:shadow-2xl group-hover:shadow-orange-200">
+                        <i class="fas {{ $step['icon'] }} text-3xl text-slate-900 group-hover:text-white transition-colors duration-500" aria-hidden="true"></i>
+                    </div>
+
+                    {{-- Step Number Badge --}}
+                    <div class="absolute -top-2 -right-2 w-9 h-9 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center border-4 border-white shadow-sm">
                         0{{ $index + 1 }}
-                    </span>
+                    </div>
                 </div>
-                <h3 class="text-2xl font-black text-slate-900 mb-4 tracking-tight">{{ $step['title'] }}</h3>
-                <p class="text-slate-500 font-medium leading-relaxed px-4">{{ $step['desc'] }}</p>
+
+                {{-- Text Content --}}
+                <div class="transform transition-transform duration-500 group-hover:-translate-y-2">
+                    <h3 class="text-2xl font-black text-slate-900 mb-4 tracking-tight">
+                        {{ $step['title'] }}
+                    </h3>
+                    <p class="text-slate-500 text-sm md:text-base font-normal leading-relaxed max-w-[280px] mx-auto">
+                        {{ $step['desc'] }}
+                    </p>
+                </div>
             </div>
             @endforeach
         </div>
@@ -223,9 +245,21 @@
     }
     .line-clamp-2 {
         display: -webkit-box;
+        line-clamp: 2;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;  
         overflow: hidden;
+    }
+    /* Optional: Smooth float animation for the active step */
+    @keyframes iconFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    @media (min-width: 768px) {
+        .group:hover .group-hover\:scale-110 {
+            animation: iconFloat 3s ease-in-out infinite;
+        }
     }
 </style>
 @endpush

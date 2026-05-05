@@ -14,29 +14,26 @@ class SettingController extends Controller
     {
         $settings = Setting::pluck('value', 'key')->toArray();
         $logoUrl = PublicMedia::url($settings['logo'] ?? null, 'images/placeholders/logo.svg');
+        $homeHeroImageUrl = PublicMedia::url(
+            $settings['home_hero_image'] ?? null,
+            'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&h=1400&fit=crop'
+        );
 
-        return view('admin.setting.index', compact('settings', 'logoUrl'));
+        return view('admin.setting.index', compact('settings', 'logoUrl', 'homeHeroImageUrl'));
     }
 
     public function update(UpdateSettingsRequest $request)
     {
         $data = $request->validated();
 
-        // Handle file upload for logo separately (validated via UpdateSettingsRequest)
-        if ($request->hasFile('logo')) {
-            $file = $request->file('logo');
-            $oldSetting = Setting::where('key', 'logo')->first();
-            if ($oldSetting && $oldSetting->value) {
-                Storage::disk('public')->delete($oldSetting->value);
-            }
-
-            $path = $file->store('settings', 'public');
-            Setting::updateOrCreate(['key' => 'logo'], ['value' => $path]);
-        }
+        $this->storeImageSetting($request, 'logo', 'logo');
+        $this->storeImageSetting($request, 'home_hero_image', 'home_hero_image');
 
         // Persist simple key => value settings
         $simpleKeys = [
             'site_name', 'site_tagline', 'phone', 'currency', 'address', 'max_party_size', 'interval',
+            'home_hero_eyebrow', 'home_hero_title', 'home_hero_highlight', 'home_hero_description',
+            'home_special_label', 'home_special_title',
         ];
 
         foreach ($simpleKeys as $key) {
@@ -52,5 +49,20 @@ class SettingController extends Controller
         }
 
         return back()->with('success', $message);
+    }
+
+    protected function storeImageSetting(UpdateSettingsRequest $request, string $input, string $key): void
+    {
+        if (! $request->hasFile($input)) {
+            return;
+        }
+
+        $oldSetting = Setting::where('key', $key)->first();
+        if ($oldSetting && $oldSetting->value) {
+            Storage::disk('public')->delete($oldSetting->value);
+        }
+
+        $path = $request->file($input)->store('settings', 'public');
+        Setting::updateOrCreate(['key' => $key], ['value' => $path]);
     }
 }

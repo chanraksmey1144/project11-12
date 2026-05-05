@@ -34,13 +34,13 @@ class ReservationController extends Controller
     {
         $validated = $request->validate([
             'table_id' => 'nullable|exists:tables,id',
-            'customer_name' => 'required|string|max:255',
-            'customer_email' => 'nullable|email|max:255',
+            'customer_name' => 'required|string|max:25',
+            'customer_email' => 'nullable|email|max:25',
             'customer_phone' => 'required|string|max:20',
             'guests' => 'required|integer|min:1|max:20',
             'reservation_date' => 'required|date|after_or_equal:today',
             'reservation_time' => 'required|date_format:H:i',
-            'special_requests' => 'nullable|string|max:1000',
+            'special_requests' => 'nullable|string|max:100',
         ]);
 
         if (! empty($validated['table_id'])) {

@@ -2,6 +2,10 @@
 @section('title', 'Menu Categories')
 
 @section('content')
+@php
+    $isEditing = isset($editingCategory) && $editingCategory;
+@endphp
+
 <div class="max-w-[1400px] mx-auto px-4 py-8">
     
     {{-- Page Header --}}
@@ -22,17 +26,21 @@
                 <div class="p-6 border-b border-gray-50 bg-gray-50/30">
                     <h2 class="text-lg font-black text-gray-800 flex items-center gap-3">
                         <span class="w-8 h-8 rounded-lg bg-orange-500 text-white flex items-center justify-center text-xs">
-                            <i class="fas fa-plus"></i>
+                            <i class="fas {{ $isEditing ? 'fa-edit' : 'fa-plus' }}"></i>
                         </span>
-                        New Category
+                        {{ $isEditing ? 'Edit Category' : 'New Category' }}
                     </h2>
                 </div>
                 
-                <form action="{{ route('admin.categories.store') }}" method="POST" class="p-6 space-y-6">
+                <form action="{{ $isEditing ? route('admin.categories.update', $editingCategory) : route('admin.categories.store') }}" method="POST" class="p-6 space-y-6">
                     @csrf
+                    @if($isEditing)
+                        @method('PUT')
+                    @endif
+
                     <div>
                         <label class="block text-[11px] font-black text-gray-400 uppercase tracking-wider mb-2">Internal Name</label>
-                        <input type="text" name="name" placeholder="e.g., Signature Cocktails" required 
+                        <input type="text" name="name" value="{{ old('name', $isEditing ? $editingCategory->name : '') }}" placeholder="e.g., Signature Cocktails" required 
                                class="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-medium text-gray-900">
                         @error('name') <p class="text-rose-500 text-xs mt-2 font-bold">{{ $message }}</p> @enderror
                     </div>
@@ -40,12 +48,14 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-[11px] font-black text-gray-400 uppercase tracking-wider mb-2">Display Order</label>
-                            <input type="number" name="sort_order" value="0" min="0" 
+                            <input type="number" name="sort_order" value="{{ old('sort_order', $isEditing ? $editingCategory->sort_order : 0) }}" min="0" 
                                    class="w-full px-4 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 transition-all font-bold text-gray-900 text-center">
+                            @error('sort_order') <p class="text-rose-500 text-xs mt-2 font-bold">{{ $message }}</p> @enderror
                         </div>
                         <div class="flex flex-col justify-end pb-1">
                             <label class="relative inline-flex items-center cursor-pointer group">
-                                <input type="checkbox" name="is_active" value="1" class="sr-only peer" checked>
+                                <input type="hidden" name="is_active" value="0">
+                                <input type="checkbox" name="is_active" value="1" class="sr-only peer" @checked((bool) old('is_active', $isEditing ? $editingCategory->is_active : true))>
                                 <div class="w-12 h-7 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:rounded-full after:h-[19px] after:w-[19px] after:transition-all peer-checked:bg-emerald-500 shadow-inner"></div>
                                 <span class="ml-3 text-xs font-black text-gray-400 uppercase group-hover:text-gray-700 transition-colors">Visible</span>
                             </label>
@@ -53,8 +63,14 @@
                     </div>
 
                     <button type="submit" class="w-full bg-gray-900 text-white py-4 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-orange-600 transition-all shadow-xl shadow-gray-200 active:scale-95">
-                        Create Category
+                        {{ $isEditing ? 'Update Category' : 'Create Category' }}
                     </button>
+
+                    @if($isEditing)
+                        <a href="{{ route('admin.categories.index') }}" class="block text-center text-xs font-black uppercase tracking-widest text-gray-400 hover:text-gray-900 transition-colors">
+                            Cancel Edit
+                        </a>
+                    @endif
                 </form>
             </div>
             
@@ -85,7 +101,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-50">
                             @forelse($categories as $category)
-                            <tr class="group hover:bg-orange-50/20 transition-all">
+                            <tr class="group hover:bg-orange-50/20 transition-all {{ $isEditing && $editingCategory->is($category) ? 'bg-orange-50/60' : '' }}">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center justify-center">
                                         <span class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 text-gray-900 font-black text-xs border border-gray-100 group-hover:border-orange-200 group-hover:bg-white transition-all">
@@ -120,9 +136,9 @@
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex justify-end gap-1 ">
-                                        <button class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all">
+                                        <a href="{{ route('admin.categories.index', ['edit' => $category->id]) }}" class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all">
                                             <i class="fas fa-edit"></i>
-                                        </button>
+                                        </a>
                                         
                                         <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" 
                                               onsubmit="return confirm('Deleting this category will disconnect items. Continue?')">

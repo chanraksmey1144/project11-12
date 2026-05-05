@@ -110,7 +110,7 @@
                                             ? 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-100' 
                                             : 'bg-rose-50 text-rose-600 border-rose-100 hover:bg-rose-100' }}">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $menuItem->is_available ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500' }}"></span>
-                                    {{ $menuItem->is_available ? 'Live' : 'Hidden' }}
+                                    {{ $menuItem->is_available ? 'In Stock' : 'Out of Stock' }}
                                 </button>
                             </form>
                         </td>

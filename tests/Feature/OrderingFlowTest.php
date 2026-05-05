@@ -88,8 +88,16 @@ class OrderingFlowTest extends TestCase
         $this->assertNotNull($order);
         $this->assertSame($user->id, $order->user_id);
         $this->assertSame('dine_in', $order->type);
+        $this->assertSame('confirmed', $order->status);
         $this->assertCount(1, $order->items);
         $this->assertSame('occupied', $table->fresh()->status);
         $this->assertEmpty(session('cart', []));
+
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.kitchen'))
+            ->assertOk()
+            ->assertSee($order->order_number);
     }
 }

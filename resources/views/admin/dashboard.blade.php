@@ -11,9 +11,9 @@
             <p class="text-gray-500 mt-1">Welcome back, Admin. Here's what's happening today.</p>
         </div>
         <div class="flex items-center gap-3">
-            <button class="flex items-center gap-2 bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-50 transition">
+            <!-- <button class="flex items-center gap-2 bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-50 transition">
                 <i class="fas fa-download"></i> Export Report
-            </button>
+            </button> -->
             <div class="h-10 w-[1px] bg-gray-200 mx-2"></div>
             <p class="text-sm font-medium text-gray-500">
                 <span class="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>

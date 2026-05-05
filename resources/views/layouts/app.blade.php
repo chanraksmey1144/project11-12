@@ -128,7 +128,7 @@
                 <div>
                     <h3 class="text-lg font-semibold mb-4">Contact Us</h3>
                     <ul class="space-y-2 text-gray-400">
-                        <li><i class="fas fa-map-marker-alt mr-2 text-orange-500"></i> 1144 Food Street, City</li>
+                        <li><i class="fas fa-map-marker-alt mr-2 text-orange-500"></i> 1144 Restaurant Street, City</li>
                         <li><i class="fas fa-phone mr-2 text-orange-500"></i> 0884335629</li>
                         <li><i class="fas fa-envelope mr-2 text-orange-500"></i> nam1144@gmail.com</li>
                     </ul>

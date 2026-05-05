@@ -12,13 +12,13 @@
         </div>
         
         <div class="flex gap-4 overflow-x-auto pb-2 lg:pb-0">
-            <div class="bg-orange-50 border border-orange-100 px-4 py-2 rounded-xl flex items-center gap-3">
+            <!-- <div class="bg-orange-50 border border-orange-100 px-4 py-2 rounded-xl flex items-center gap-3">
                 <span class="relative flex h-3 w-3">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
                 </span>
                 <span class="text-sm font-bold text-orange-700">{{ $orders->where('status', 'pending')->count() }} New Orders</span>
-            </div>
+            </div> -->
         </div>
     </div>
 
